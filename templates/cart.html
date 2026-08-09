@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Cart · Leaf & Lines{% endblock %}
+
+{% block content %}
+  <section class="cart">
+    <h1>Your Cart</h1>
+    {% if items %}
+      <ul class="cart-list">
+        {% for item in items %}
+          <li class="cart-item">
+            <div style="flex: 1;">
+              <h2>{{ item.book.title }}</h2>
+              <p class="tagline">{{ item.book.author }}</p>
+              <p class="description">${{ "%.2f"|format(item.book.price) }} each</p>
+            </div>
+            <div class="cart-actions">
+              <form method="post" action="{{ url_for('update_cart_quantity', book_id=item.book.id) }}" style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem;">
+                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                  <span style="font-weight: 500;">Qty:</span>
+                  <input 
+                    type="number" 
+                    name="quantity" 
+                    value="{{ item.quantity }}" 
+                    min="0" 
+                    max="{{ item.book.inventory }}"
+                    style="width: 60px; padding: 0.5rem; border-radius: 8px; border: 1px solid #d9c9b5; text-align: center;"
+                    required
+                  />
+                </label>
+                <button type="submit" style="padding: 0.5rem 1rem;">Update</button>
+              </form>
+              <p class="subtotal">${{ "%.2f"|format(item.subtotal) }}</p>
+              <form method="post" action="{{ url_for('remove_from_cart', book_id=item.book.id) }}">
+                <button class="ghost-btn" type="submit" style="font-size: 0.9rem; padding: 0.4rem 0.8rem;">Remove</button>
+              </form>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="cart-summary">
+        <p style="font-size: 1.5rem;">Total: <strong>${{ "%.2f"|format(total) }}</strong></p>
+        <a class="ghost-btn" href="{{ url_for('checkout') }}" style="text-decoration: none; display: inline-block;">Proceed to Checkout</a>
+      </div>
+    {% else %}
+      <p>Your cart is empty. <a href="{{ url_for('catalog') }}">Find something new.</a></p>
+    {% endif %}
+  </section>
+{% endblock %}
+

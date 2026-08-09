@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Catalog · Leaf & Lines{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Browse our collection</p>
+      <h1>Find Your Perfect Book</h1>
+      <p class="subhead">Search, filter, and discover books that match your interests.</p>
+    </div>
+    <form class="search" method="get" action="{{ url_for('catalog') }}">
+      <input
+        type="text"
+        name="q"
+        placeholder="Search by title, author, or description"
+        value="{{ query }}"
+      />
+      <button type="submit">Search</button>
+    </form>
+  </section>
+
+  <section class="filters-section" style="background: white; padding: 1.5rem; border-radius: 16px; border: 1px solid #eadfce; margin-bottom: 2rem;">
+    <h3 style="margin-top: 0; margin-bottom: 1rem;">Filters</h3>
+    <form method="get" action="{{ url_for('catalog') }}" class="filters-form">
+      <input type="hidden" name="q" value="{{ query }}" />
+      
+      <div class="filter-group">
+        <label class="form-field">
+          Category
+          <select name="category" style="width: 100%; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid #d9c9b5; font-size: 1rem; font-family: inherit; background: #fffdfa;">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+              <option value="{{ cat }}" {% if category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <div class="filter-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <label class="form-field">
+          Min Price
+          <input type="number" name="min_price" step="0.01" min="0" placeholder="0.00" value="{{ min_price }}" />
+        </label>
+        <label class="form-field">
+          Max Price
+          <input type="number" name="max_price" step="0.01" min="0" placeholder="999.99" value="{{ max_price }}" />
+        </label>
+      </div>
+
+      <div class="filter-group">
+        <label class="form-field">
+          Sort By
+          <select name="sort" style="width: 100%; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid #d9c9b5; font-size: 1rem; font-family: inherit; background: #fffdfa;">
+            <option value="title" {% if sort_by == "title" %}selected{% endif %}>Title (A-Z)</option>
+            <option value="price_low" {% if sort_by == "price_low" %}selected{% endif %}>Price (Low to High)</option>
+            <option value="price_high" {% if sort_by == "price_high" %}selected{% endif %}>Price (High to Low)</option>
+            <option value="rating" {% if sort_by == "rating" %}selected{% endif %}>Rating (Highest First)</option>
+          </select>
+        </label>
+      </div>
+
+      <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+        <button type="submit">Apply Filters</button>
+        <a class="ghost-btn" href="{{ url_for('catalog') }}" style="text-decoration: none;">Clear</a>
+      </div>
+    </form>
+  </section>
+
+  <section>
+    <p style="color: var(--muted); margin-bottom: 1rem;">
+      {% if books %}
+        Found {{ books|length }} book{{ 's' if books|length != 1 else '' }}
+      {% else %}
+        No books found matching your criteria.
+      {% endif %}
+    </p>
+    <div class="grid">
+      {% for book in books %}
+        <article class="card">
+          <img src="{{ book.cover }}" alt="{{ book.title }}" loading="lazy" />
+          <div class="card-body">
+            <p class="tagline">{{ book.author }}</p>
+            <h2>{{ book.title }}</h2>
+            <p class="description">{{ book.description }}</p>
+            <div class="meta">
+              <span>${{ "%.2f"|format(book.price) }}</span>
+              <span>★ {{ book.rating }}</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a class="ghost-btn" href="{{ url_for('book_detail', book_id=book.id) }}">View details</a>
+            <form action="{{ url_for('add_to_cart', book_id=book.id) }}" method="post">
+              <input type="hidden" name="quantity" value="1" />
+              <button type="submit">Add to cart</button>
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}
+
+

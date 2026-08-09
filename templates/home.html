@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Home · Leaf & Lines{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Welcome to Leaf & Lines</p>
+      <h1>Discover Your Next Great Read</h1>
+      <p class="subhead">Explore our curated collection of books for every reader.</p>
+      <div style="margin-top: 1.5rem;">
+        <a class="ghost-btn" href="{{ url_for('catalog') }}" style="text-decoration: none; display: inline-block;">Browse Catalog</a>
+      </div>
+    </div>
+  </section>
+
+  <section style="margin: 3rem 0;">
+    <h2 style="margin-bottom: 1.5rem;">Browse by Category</h2>
+    <div class="tags">
+      {% for category in categories %}
+        <a class="tag" href="{{ url_for('catalog', category=category) }}">{{ category }}</a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section style="margin: 3rem 0;">
+    <h2 style="margin-bottom: 1.5rem;">Featured Books</h2>
+    <div class="grid">
+      {% for book in featured %}
+        <article class="card">
+          <img src="{{ book.cover }}" alt="{{ book.title }}" loading="lazy" />
+          <div class="card-body">
+            <p class="tagline">{{ book.author }}</p>
+            <h2>{{ book.title }}</h2>
+            <p class="description">{{ book.description }}</p>
+            <div class="meta">
+              <span>${{ "%.2f"|format(book.price) }}</span>
+              <span>★ {{ book.rating }}</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a class="ghost-btn" href="{{ url_for('book_detail', book_id=book.id) }}">View details</a>
+            <form action="{{ url_for('add_to_cart', book_id=book.id) }}" method="post">
+              <input type="hidden" name="quantity" value="1" />
+              <button type="submit">Add to cart</button>
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}
+
+

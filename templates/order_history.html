@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Order History · Leaf & Lines{% endblock %}
+
+{% block content %}
+  <section>
+    <h1>My Orders</h1>
+    <p class="subhead" style="margin-bottom: 2rem;">View your past orders and track their status.</p>
+    
+    {% if user_orders %}
+      <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        {% for order in user_orders %}
+          <div class="cart" style="padding: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 2px solid var(--accent);">
+              <div>
+                <h2 style="margin: 0 0 0.5rem 0;">Order #{{ order.id }}</h2>
+                <p style="margin: 0.25rem 0; color: var(--muted);">
+                  {% if order.date %}
+                    Placed on {{ order.date[:10] }}
+                  {% else %}
+                    Order date not available
+                  {% endif %}
+                </p>
+                <p style="margin: 0.25rem 0; color: var(--muted); font-size: 0.9rem;">
+                  Status: <strong style="color: var(--accent);">{{ order.status|title }}</strong>
+                </p>
+              </div>
+              <div style="text-align: right;">
+                <p style="margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--accent);">
+                  ${{ "%.2f"|format(order.total) }}
+                </p>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+              <h3 style="margin: 0 0 0.75rem 0; font-size: 1.1rem;">Items Ordered</h3>
+              <ul style="list-style: none; padding: 0; margin: 0;">
+                {% for item in order['items'] %}
+                  <li style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid #eadfce;">
+                    <div style="flex: 1;">
+                      <p style="margin: 0; font-weight: 600;">{{ item.title }}</p>
+                      <p style="margin: 0.25rem 0 0 0; color: var(--muted); font-size: 0.9rem;">
+                        Quantity: {{ item.quantity }} × ${{ "%.2f"|format(item.price) }}
+                      </p>
+                    </div>
+                    <p style="margin: 0; font-weight: 600;">${{ "%.2f"|format(item.subtotal) }}</p>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+
+            <div style="background: #fff8ed; padding: 1rem; border-radius: 12px; border: 1px dashed #d9c9b5;">
+              <h3 style="margin: 0 0 0.75rem 0; font-size: 1.1rem;">Shipping Address</h3>
+              <p style="margin: 0.25rem 0; color: var(--muted);">
+                {{ order.shipping.name }}<br>
+                {{ order.shipping.address }}<br>
+                {{ order.shipping.city }}, {{ order.shipping.state }} {{ order.shipping.zip }}
+              </p>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="cart" style="text-align: center; padding: 3rem;">
+        <p style="font-size: 1.1rem; color: var(--muted); margin-bottom: 1rem;">You haven't placed any orders yet.</p>
+        <a class="ghost-btn" href="{{ url_for('catalog') }}" style="text-decoration: none; display: inline-block;">Start Shopping</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}
+

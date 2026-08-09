@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Sign up · Leaf & Lines{% endblock %}
+
+{% block content %}
+  <section class="auth-card">
+    <h1>Create an account</h1>
+    <p class="subhead">Save your cart across sessions by signing in.</p>
+    {% if error %}
+      <p class="flash error">{{ error }}</p>
+    {% endif %}
+    <form method="post">
+      <label class="form-field">
+        Full name
+        <input type="text" name="name" placeholder="Ada Lovelace" required value="{{ request.form.get('name', '') }}" />
+      </label>
+      <label class="form-field">
+        Email
+        <input type="email" name="email" placeholder="ada@example.com" required value="{{ request.form.get('email', '') }}" />
+      </label>
+      <label class="form-field">
+        Password
+        <input type="password" name="password" placeholder="••••••••" required minlength="6" />
+      </label>
+      <button type="submit">Create account</button>
+    </form>
+    <p>Already have an account? <a href="{{ url_for('login') }}">Log in</a>.</p>
+  </section>
+{% endblock %}
+

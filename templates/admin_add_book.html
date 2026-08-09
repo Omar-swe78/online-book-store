@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Add Book · Admin{% endblock %}
+
+{% block content %}
+  <section class="auth-card" style="max-width: 600px;">
+    <h1>Add New Book</h1>
+    
+    <form method="post">
+      <div class="form-field">
+        <label>Title</label>
+        <input type="text" name="title" required />
+      </div>
+      
+      <div class="form-field">
+        <label>Author</label>
+        <input type="text" name="author" required />
+      </div>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-field">
+          <label>Price</label>
+          <input type="number" name="price" step="0.01" min="0" required />
+        </div>
+        
+        <div class="form-field">
+          <label>Rating</label>
+          <input type="number" name="rating" step="0.1" min="0" max="5" required />
+        </div>
+      </div>
+      
+      <div class="form-field">
+        <label>Cover Image URL</label>
+        <input type="url" name="cover" required />
+      </div>
+      
+      <div class="form-field">
+        <label>Tags/Categories (comma-separated)</label>
+        <input type="text" name="tags" placeholder="e.g., Fiction, Sci-Fi, Adventure" />
+        <p style="font-size: 0.85rem; color: var(--muted); margin-top: 0.25rem;">
+          Existing categories: {{ categories|join(", ") }}
+        </p>
+      </div>
+      
+      <div class="form-field">
+        <label>Description</label>
+        <textarea name="description" rows="4" style="width: 100%; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid #d9c9b5; font-size: 1rem; font-family: inherit; background: #fffdfa; resize: vertical;" required></textarea>
+      </div>
+      
+      <div class="form-field">
+        <label>Inventory (Stock)</label>
+        <input type="number" name="inventory" min="0" required />
+      </div>
+      
+      <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+        <button type="submit">Add Book</button>
+        <a class="ghost-btn" href="{{ url_for('admin_dashboard') }}" style="text-decoration: none; text-align: center;">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}
+
+

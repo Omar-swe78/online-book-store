@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }} · Leaf & Lines{% endblock %}
+
+{% block content %}
+  <article class="detail">
+    <img src="{{ book.cover }}" alt="{{ book.title }}" loading="lazy" />
+    <div class="detail-body">
+      <a class="ghost-btn" href="{{ url_for('catalog') }}">← Back to catalog</a>
+      <h1>{{ book.title }}</h1>
+      <p class="tagline">By {{ book.author }} · ★ {{ book.rating }}</p>
+      <p class="description">{{ book.description }}</p>
+
+      <div class="info">
+        <p>Price: <strong>${{ "%.2f"|format(book.price) }}</strong></p>
+        <p>Inventory: {{ book.inventory }} in stock</p>
+        <p>Tags:
+          {% for tag in book.tags %}
+            <span class="tag">{{ tag }}</span>
+          {% endfor %}
+        </p>
+      </div>
+
+      <form class="add-form" method="post" action="{{ url_for('add_to_cart', book_id=book.id) }}">
+        <label>
+          Quantity
+          <input type="number" name="quantity" min="1" max="{{ book.inventory }}" value="1" required />
+        </label>
+        <button type="submit">Add to cart</button>
+      </form>
+    </div>
+  </article>
+{% endblock %}
+

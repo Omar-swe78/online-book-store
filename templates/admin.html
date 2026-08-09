@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard · Leaf & Lines{% endblock %}
+
+{% block content %}
+  <section>
+    <h1>Admin Dashboard</h1>
+    
+    <!-- Statistics -->
+    <div class="grid" style="margin: 2rem 0;">
+      <div class="card" style="text-align: center; padding: 1.5rem;">
+        <h2 style="margin: 0; font-size: 2rem; color: var(--accent);">{{ stats.total_books }}</h2>
+        <p style="margin: 0.5rem 0 0 0; color: var(--muted);">Total Books</p>
+      </div>
+      <div class="card" style="text-align: center; padding: 1.5rem;">
+        <h2 style="margin: 0; font-size: 2rem; color: var(--accent);">{{ stats.total_users }}</h2>
+        <p style="margin: 0.5rem 0 0 0; color: var(--muted);">Total Users</p>
+      </div>
+      <div class="card" style="text-align: center; padding: 1.5rem;">
+        <h2 style="margin: 0; font-size: 2rem; color: var(--accent);">{{ stats.total_orders }}</h2>
+        <p style="margin: 0.5rem 0 0 0; color: var(--muted);">Total Orders</p>
+      </div>
+      <div class="card" style="text-align: center; padding: 1.5rem;">
+        <h2 style="margin: 0; font-size: 2rem; color: var(--accent);">${{ "%.2f"|format(stats.total_revenue) }}</h2>
+        <p style="margin: 0.5rem 0 0 0; color: var(--muted);">Total Revenue</p>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div style="margin: 2rem 0;">
+      <a class="ghost-btn" href="{{ url_for('admin_add_book') }}" style="text-decoration: none; display: inline-block; margin-right: 1rem;">Add New Book</a>
+      <a class="ghost-btn" href="{{ url_for('catalog') }}" style="text-decoration: none; display: inline-block;">View Catalog</a>
+    </div>
+
+    <!-- Books Management -->
+    <section style="margin: 3rem 0;">
+      <h2>Books Management</h2>
+      <div class="cart" style="margin-top: 1rem;">
+        <table style="width: 100%; border-collapse: collapse;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--accent);">
+              <th style="text-align: left; padding: 0.75rem;">Title</th>
+              <th style="text-align: left; padding: 0.75rem;">Author</th>
+              <th style="text-align: left; padding: 0.75rem;">Price</th>
+              <th style="text-align: left; padding: 0.75rem;">Stock</th>
+              <th style="text-align: left; padding: 0.75rem;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for book in books %}
+              <tr style="border-bottom: 1px solid #eadfce;">
+                <td style="padding: 0.75rem;">{{ book.title }}</td>
+                <td style="padding: 0.75rem;">{{ book.author }}</td>
+                <td style="padding: 0.75rem;">${{ "%.2f"|format(book.price) }}</td>
+                <td style="padding: 0.75rem;">{{ book.inventory }}</td>
+                <td style="padding: 0.75rem;">
+                  <a class="ghost-btn" href="{{ url_for('admin_edit_book', book_id=book.id) }}" style="text-decoration: none; font-size: 0.85rem; padding: 0.4rem 0.8rem; margin-right: 0.5rem;">Edit</a>
+                  <form method="post" action="{{ url_for('admin_delete_book', book_id=book.id) }}" style="display: inline;">
+                    <button type="submit" onclick="return confirm('Are you sure you want to delete this book?')" style="background: #d77b7b; font-size: 0.85rem; padding: 0.4rem 0.8rem;">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Users Management -->
+    <section style="margin: 3rem 0;">
+      <h2>Users Management</h2>
+      <div class="cart" style="margin-top: 1rem;">
+        <table style="width: 100%; border-collapse: collapse;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--accent);">
+              <th style="text-align: left; padding: 0.75rem;">Name</th>
+              <th style="text-align: left; padding: 0.75rem;">Email</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+              <tr style="border-bottom: 1px solid #eadfce;">
+                <td style="padding: 0.75rem;">{{ user.name }}</td>
+                <td style="padding: 0.75rem;">{{ user.email }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Orders Management -->
+    <section style="margin: 3rem 0;">
+      <h2>Orders Management</h2>
+      <div class="cart" style="margin-top: 1rem;">
+        {% if orders %}
+          {% for order in orders %}
+            <div style="border-bottom: 1px solid #eadfce; padding: 1rem 0; margin-bottom: 1rem;">
+              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                <div>
+                  <h3 style="margin: 0;">Order #{{ order.id }}</h3>
+                  <p style="margin: 0.25rem 0; color: var(--muted);">{{ order.shipping.name }} · {{ order.shipping.email }}</p>
+                  <p style="margin: 0.25rem 0; color: var(--muted); font-size: 0.9rem;">{{ order.shipping.address }}, {{ order.shipping.city }}, {{ order.shipping.state }} {{ order.shipping.zip }}</p>
+                </div>
+                <div style="text-align: right;">
+                  <p style="margin: 0; font-weight: 600; font-size: 1.1rem;">${{ "%.2f"|format(order.total) }}</p>
+                  <span style="background: var(--accent-light); color: var(--accent); padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.85rem;">{{ order.status }}</span>
+                </div>
+              </div>
+              <ul style="list-style: none; padding: 0; margin: 0.5rem 0 0 0;">
+                {% for item in order['items'] %}
+                  <li style="padding: 0.25rem 0; color: var(--muted);">{{ item.quantity }}× {{ item.title }} - ${{ "%.2f"|format(item.subtotal) }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p>No orders yet.</p>
+        {% endif %}
+      </div>
+    </section>
+  </section>
+{% endblock %}
+
+

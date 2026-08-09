@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout · Leaf & Lines{% endblock %}
+
+{% block content %}
+  <section style="max-width: 800px; margin: 0 auto;">
+    <h1>Checkout</h1>
+    
+    <div class="checkout-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+      <!-- Order Summary -->
+      <div>
+        <h2 style="margin-top: 0;">Order Summary</h2>
+        <div class="cart" style="margin-bottom: 1rem;">
+          <ul class="cart-list">
+            {% for item in items %}
+              <li class="cart-item" style="border-bottom: 1px solid #eadfce; padding-bottom: 0.75rem; margin-bottom: 0.75rem;">
+                <div>
+                  <h3 style="margin: 0 0 0.25rem 0; font-size: 1rem;">{{ item.book.title }}</h3>
+                  <p style="margin: 0; color: var(--muted); font-size: 0.9rem;">{{ item.quantity }} × ${{ "%.2f"|format(item.book.price) }}</p>
+                </div>
+                <p style="margin: 0; font-weight: 600;">${{ "%.2f"|format(item.subtotal) }}</p>
+              </li>
+            {% endfor %}
+          </ul>
+          <div style="border-top: 2px solid var(--accent); padding-top: 1rem; margin-top: 1rem;">
+            <p style="font-size: 1.25rem; font-weight: 700; text-align: right;">Total: ${{ "%.2f"|format(total) }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shipping Information -->
+      <div>
+        <h2 style="margin-top: 0;">Shipping Information</h2>
+        <form method="post" class="auth-card" style="margin: 0;">
+          <div class="form-field">
+            <label>Full Name</label>
+            <input type="text" name="name" placeholder="John Doe" required value="{{ user_name }}" />
+          </div>
+          
+          <div class="form-field">
+            <label>Email</label>
+            <input type="email" name="email" placeholder="john@example.com" required value="{{ user_email }}" />
+          </div>
+          
+          <div class="form-field">
+            <label>Street Address</label>
+            <input type="text" name="address" placeholder="123 Main St" required />
+          </div>
+          
+          <div class="form-field">
+            <label>City</label>
+            <input type="text" name="city" placeholder="New York" required />
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-field">
+              <label>State</label>
+              <input type="text" name="state" placeholder="NY" required />
+            </div>
+            
+            <div class="form-field">
+              <label>ZIP Code</label>
+              <input type="text" name="zip" placeholder="10001" required />
+            </div>
+          </div>
+          
+          <button type="submit" class="ghost-btn" style="margin-top: 1rem;">Place Order</button>
+          <a class="ghost-btn" href="{{ url_for('cart_view') }}" style="text-decoration: none; text-align: center; display: block; margin-top: 0.5rem;">Back to Cart</a>
+        </form>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
